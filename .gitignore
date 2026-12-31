@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.angular/
 out-tsc/
 .tmp/
 .env
@@ -8,4 +9,4 @@ out-tsc/
 coverage/
 uploads/
 apps/api/uploads/
-apps/web/.angular/
+.obsidian/
