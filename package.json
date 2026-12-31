@@ -1,0 +1,17 @@
+{
+  "name": "catalogo-daisy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catálogo digital de refacciones — EPaulGR",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run start:dev --prefix apps/api",
+    "dev:web": "npm start --prefix apps/web",
+    "build": "npm run build --prefix apps/api && npm run build --prefix apps/web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

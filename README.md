@@ -42,20 +42,27 @@ docker-compose.yml      # PostgreSQL local
 Requisitos: Node.js ≥ 20, npm, Docker.
 
 ```bash
-# 1. Base de datos local
-docker compose up -d postgres
-
-# 2. Backend
-cd apps/api
-cp .env.example .env   # ajustar credenciales si aplica
+# 1. Dependencias (raíz + apps)
 npm install
-npm run start:dev      # http://localhost:3000
+cd apps/api && npm install && cd ../web && npm install && cd ../..
+cd apps/api && cp .env.example .env && cd ../..   # ajustar credenciales si aplica
 
-# 3. Frontend (en otra terminal)
-cd apps/web
-npm install
-npm start              # http://localhost:4200
+# 2. Base de datos local
+npm run db:up            # docker compose up -d (puerto 5433)
+
+# 3. Frontend + backend con un solo comando
+npm run dev              # API: http://localhost:3000/api/v1 · WEB: http://localhost:4200
 ```
+
+Comandos útiles desde la raíz:
+
+| Comando | Descripción |
+|---|---|
+| `npm run dev` | API (watch) + frontend en paralelo |
+| `npm run dev:api` | Solo backend |
+| `npm run dev:web` | Solo frontend |
+| `npm run build` | Build de producción de ambas apps |
+| `npm run db:up` / `db:down` | Levantar/bajar PostgreSQL |
 
 ## Alcance actual (fuera de alcance por ahora)
 
