@@ -84,7 +84,12 @@ import { AuthService } from '../../core/auth.service';
         </svg>
       </button>
 
-      <main class="min-h-0 min-w-0 flex-1 overflow-y-auto px-8 py-8">
+      <main
+        class="min-h-0 min-w-0 flex-1 overflow-y-auto py-8 transition-[padding] duration-300 ease-in-out"
+        [class.px-8]="!collapsed()"
+        [class.pl-16]="collapsed()"
+        [class.pr-8]="collapsed()"
+      >
         <router-outlet />
       </main>
     </div>
