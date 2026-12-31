@@ -27,7 +27,11 @@ interface MenuItem {
         [class.w-56]="!collapsed()"
         [class.w-16]="collapsed()"
       >
-        <div class="flex h-full flex-col gap-6 overflow-y-auto px-3 py-6">
+        <div
+          class="flex h-full flex-col gap-6 overflow-y-auto px-3 pb-6 transition-[padding] duration-300"
+          [class.pt-20]="collapsed()"
+          [class.pt-6]="!collapsed()"
+        >
           <!-- Usuario / avatar -->
           @if (!collapsed()) {
             <div>
@@ -140,7 +144,7 @@ interface MenuItem {
       <button
         (click)="collapsed.update((v) => !v)"
         class="absolute top-5 z-50 flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-md transition-[left] duration-300 ease-in-out hover:bg-slate-50"
-        [style.left]="collapsed() ? '4.25rem' : 'calc(14rem - 1.125rem)'"
+        [style.left]="collapsed() ? '0.875rem' : 'calc(14rem - 1.125rem)'"
         [attr.title]="collapsed() ? 'Mostrar menú' : 'Ocultar menú'"
         [attr.aria-label]="collapsed() ? 'Mostrar menú' : 'Ocultar menú'"
       >
