@@ -16,7 +16,7 @@ export class ImportJob extends BaseEntity {
   @Column({ name: 'file_name', type: 'varchar', length: 255 })
   fileName!: string;
 
-  @Column({ name: 'status', type: 'varchar', length: 20, default: 'processing' })
+  @Column({ name: 'status', type: 'varchar', length: 30, default: 'processing' })
   status!: string;
 
   @Column({ name: 'total_rows', type: 'int', default: 0 })

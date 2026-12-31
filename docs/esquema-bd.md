@@ -96,7 +96,7 @@ CREATE TABLE import_jobs (
   user_id INT REFERENCES users(id),
   source_type VARCHAR(10) NOT NULL,      -- excel | xml
   file_name VARCHAR(255) NOT NULL,
-  status VARCHAR(20) NOT NULL,           -- processing | completed | completed_with_errors | failed
+  status VARCHAR(30) NOT NULL,           -- processing | completed | completed_with_errors | failed
   total_rows INT NOT NULL DEFAULT 0,
   inserted_rows INT NOT NULL DEFAULT 0,
   updated_rows INT NOT NULL DEFAULT 0,

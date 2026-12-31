@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -39,6 +40,20 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
               class="text-slate-600 hover:text-brand-600"
               >Contacto</a
             >
+            @if (auth.isLoggedIn()) {
+              <a
+                routerLink="/admin"
+                routerLinkActive="text-brand-600"
+                class="rounded-lg bg-brand-50 px-3 py-1.5 text-brand-700 hover:bg-brand-100"
+                >Admin</a
+              >
+            } @else {
+              <a
+                routerLink="/login"
+                class="text-slate-400 hover:text-brand-600"
+                >Entrar</a
+              >
+            }
           </nav>
         </div>
       </header>
@@ -61,4 +76,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     </div>
   `,
 })
-export class App {}
+export class App implements OnInit {
+  protected readonly auth = inject(AuthService);
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn() && !this.auth.user()) {
+      this.auth.loadUser().subscribe();
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/admin.guard';
 
 export const routes: Routes = [
   {
@@ -26,6 +27,54 @@ export const routes: Routes = [
       import('./pages/contact/contact.component').then(
         (m) => m.ContactComponent,
       ),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./pages/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/admin/admin-layout.component').then(
+        (m) => m.AdminLayoutComponent,
+      ),
+    children: [
+      {
+        path: '',
+        redirectTo: 'productos',
+        pathMatch: 'full',
+      },
+      {
+        path: 'productos',
+        loadComponent: () =>
+          import('./pages/admin/admin-products.component').then(
+            (m) => m.AdminProductsComponent,
+          ),
+      },
+      {
+        path: 'categorias',
+        loadComponent: () =>
+          import('./pages/admin/admin-categories.component').then(
+            (m) => m.AdminCategoriesComponent,
+          ),
+      },
+      {
+        path: 'marcas',
+        loadComponent: () =>
+          import('./pages/admin/admin-brands.component').then(
+            (m) => m.AdminBrandsComponent,
+          ),
+      },
+      {
+        path: 'importaciones',
+        loadComponent: () =>
+          import('./pages/admin/admin-imports.component').then(
+            (m) => m.AdminImportsComponent,
+          ),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

@@ -8,7 +8,15 @@ import {
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApiService, Brand, Category, Product } from '../../core/api.service';
+import {
+  ApiService,
+  Brand,
+  Category,
+  Product,
+  ProductImage,
+} from '../../core/api.service';
+import { forkJoin, map } from 'rxjs';
+import { SeoService } from '../../core/seo.service';
 
 @Component({
   selector: 'app-catalog',
@@ -76,9 +84,18 @@ import { ApiService, Brand, Category, Product } from '../../core/api.service';
               class="rounded-xl border border-slate-200 p-5 transition hover:border-brand-500 hover:shadow-sm"
             >
               <div
-                class="flex h-32 items-center justify-center rounded-lg bg-slate-100 text-slate-400"
+                class="flex h-32 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-400"
               >
-                Sin imagen
+                @if (images(p.id); as img) {
+                  <img
+                    [src]="api.baseUrlFor(img.url)"
+                    [alt]="img.altText ?? p.name"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                } @else {
+                  Sin imagen
+                }
               </div>
               <h3 class="mt-4 font-medium text-slate-900">{{ p.name }}</h3>
               @if (p.brand) {
@@ -112,8 +129,10 @@ import { ApiService, Brand, Category, Product } from '../../core/api.service';
 })
 export class CatalogComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly seo = inject(SeoService);
 
   protected readonly products = signal<Product[]>([]);
+  protected readonly imageMap = signal<Map<number, ProductImage>>(new Map());
   protected readonly categories = signal<Category[]>([]);
   protected readonly brands = signal<Brand[]>([]);
   protected readonly total = signal(0);
@@ -125,6 +144,10 @@ export class CatalogComponent implements OnInit {
   brandId: number | null = null;
 
   ngOnInit(): void {
+    this.seo.setPage(
+      'Catálogo',
+      'Explora el catálogo de refacciones para tractocamiones: filtros por categoría y marca, búsqueda por número de parte.',
+    );
     this.api.getCategories().subscribe({
       next: (c) => this.categories.set(c),
       error: () => undefined,
@@ -150,6 +173,7 @@ export class CatalogComponent implements OnInit {
           this.products.set(res.data);
           this.total.set(res.total);
           this.loading.set(false);
+          this.loadImages(res.data);
         },
         error: () => {
           this.error.set(true);
@@ -160,5 +184,28 @@ export class CatalogComponent implements OnInit {
 
   protected search(): void {
     this.load();
+  }
+
+  private loadImages(products: Product[]): void {
+    if (products.length === 0) return;
+    this.imageMap.set(new Map());
+    forkJoin(
+      products.map((p) =>
+        this.api.getProductImages(p.id).pipe(
+          map((imgs: ProductImage[]) => ({ id: p.id, img: imgs[0] ?? null })),
+        ),
+      ),
+    ).subscribe({
+      next: (results) => {
+        const map = new Map<number, ProductImage>();
+        for (const r of results) if (r.img) map.set(r.id, r.img);
+        this.imageMap.set(map);
+      },
+      error: () => undefined,
+    });
+  }
+
+  protected images(productId: number): ProductImage | null {
+    return this.imageMap().get(productId) ?? null;
   }
 }

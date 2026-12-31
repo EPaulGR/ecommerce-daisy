@@ -4,9 +4,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { BrandsModule } from './modules/brands/brands.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { ImportsModule } from './modules/imports/imports.module.js';
+import { ImagesModule } from './modules/images/images.module.js';
+import { ProductImage } from './database/entities/product-image.entity.js';
 import { Brand } from './database/entities/brand.entity.js';
 import { Category } from './database/entities/category.entity.js';
 import { Product } from './database/entities/product.entity.js';
@@ -37,6 +41,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
           Vehicle,
           Engine,
           ImportJob,
+          ProductImage,
           RoleEntity,
           UserEntity,
         ],
@@ -45,9 +50,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         logging: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
+    AuthModule,
     BrandsModule,
     CategoriesModule,
     ProductsModule,
+    ImportsModule,
+    ImagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

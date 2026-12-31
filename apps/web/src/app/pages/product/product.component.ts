@@ -7,7 +7,8 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { ApiService, Product } from '../../core/api.service';
+import { ApiService, Product, ProductImage } from '../../core/api.service';
+import { SeoService } from '../../core/seo.service';
 
 @Component({
   selector: 'app-product',
@@ -18,9 +19,17 @@ import { ApiService, Product } from '../../core/api.service';
       @if (product(); as p) {
         <div class="grid gap-10 lg:grid-cols-2">
           <div
-            class="flex aspect-square items-center justify-center rounded-xl bg-slate-100 text-slate-400"
+            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-400"
           >
-            Sin imagen
+            @if (image(); as img) {
+              <img
+                [src]="api.baseUrlFor(img.url)"
+                [alt]="img.altText ?? p.name"
+                class="h-full w-full object-cover"
+              />
+            } @else {
+              Sin imagen
+            }
           </div>
           <div>
             @if (p.category) {
@@ -94,15 +103,24 @@ import { ApiService, Product } from '../../core/api.service';
   `,
 })
 export class ProductComponent implements OnInit {
-  private readonly api = inject(ApiService);
+  protected readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly seo = inject(SeoService);
 
   protected readonly product = signal<Product | null>(null);
+  protected readonly image = signal<ProductImage | null>(null);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.api.getProduct(id).subscribe({
-      next: (p) => this.product.set(p),
+      next: (p) => {
+        this.product.set(p);
+        this.seo.setPage(p.name, p.description ?? undefined);
+      },
+      error: () => undefined,
+    });
+    this.api.getProductImages(id).subscribe({
+      next: (imgs) => this.image.set(imgs.find((i) => i.isPrimary) ?? imgs[0] ?? null),
       error: () => undefined,
     });
   }

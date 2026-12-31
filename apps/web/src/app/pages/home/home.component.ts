@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/seo.service';
 
 @Component({
   selector: 'app-home',
@@ -47,7 +53,16 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+
+  ngOnInit(): void {
+    this.seo.setPage(
+      'Inicio',
+      'Refacciones para tractocamiones y tractores en Oaxaca. Busca por nombre, código o número de parte.',
+    );
+  }
+
   protected readonly features = [
     {
       title: 'Amplio catálogo',
