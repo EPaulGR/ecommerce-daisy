@@ -7,7 +7,7 @@ import { AuthService } from './core/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
-    <div class="min-h-screen bg-white">
+    <div class="flex min-h-screen flex-col bg-white">
       <header class="border-b border-slate-200 bg-white">
         <div
           class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6"
@@ -58,11 +58,11 @@ import { AuthService } from './core/auth.service';
         </div>
       </header>
 
-      <main>
+      <main class="flex-1">
         <router-outlet />
       </main>
 
-      <footer class="mt-16 border-t border-slate-200 bg-slate-50">
+      <footer class="mt-auto border-t border-slate-200 bg-slate-50">
         <div
           class="mx-auto max-w-7xl px-4 py-8 text-sm text-slate-600 sm:px-6"
         >
