@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, map } from 'rxjs';
 import {
   ApiService,
   Brand,
@@ -38,6 +39,7 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
       <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
+            <th class="px-4 py-3"></th>
             <th class="px-4 py-3">SKU</th>
             <th class="px-4 py-3">Nombre</th>
             <th class="px-4 py-3">Marca</th>
@@ -50,6 +52,22 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
         <tbody class="divide-y divide-slate-100">
           @for (p of products(); track p.id) {
             <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                @if (thumbnail(p.id); as img) {
+                  <img
+                    [src]="api.baseUrlFor(img.url)"
+                    [alt]="img.altText ?? p.name"
+                    class="h-10 w-10 rounded-md border border-slate-200 object-cover"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div
+                    class="flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-[9px] text-slate-400"
+                  >
+                    —
+                  </div>
+                }
+              </td>
               <td class="px-4 py-3 font-mono text-xs">{{ p.sku }}</td>
               <td class="px-4 py-3 font-medium text-slate-900">{{ p.name }}</td>
               <td class="px-4 py-3">{{ p.brand?.name ?? '—' }}</td>
@@ -265,6 +283,7 @@ export class AdminProductsComponent implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly images = signal<ProductImage[]>([]);
   protected readonly editing = signal<Product | null>(null);
+  protected readonly thumbnailMap = signal<Map<number, ProductImage>>(new Map());
 
   protected form: ProductForm = {};
 
@@ -275,9 +294,36 @@ export class AdminProductsComponent implements OnInit {
   }
 
   private load(): void {
-    this.api
-      .getProducts({ limit: 100 })
-      .subscribe((res) => this.products.set(res.data));
+    this.api.getProducts({ limit: 100 }).subscribe((res) => {
+      this.products.set(res.data);
+      this.loadThumbnails(res.data);
+    });
+  }
+
+  private loadThumbnails(products: Product[]): void {
+    if (products.length === 0) return;
+    this.thumbnailMap.set(new Map());
+    forkJoin(
+      products.map((p) =>
+        this.api.getProductImages(p.id).pipe(
+          map((imgs: ProductImage[]) => ({
+            id: p.id,
+            img: imgs.find((i) => i.isPrimary) ?? imgs[0] ?? null,
+          })),
+        ),
+      ),
+    ).subscribe({
+      next: (results) => {
+        const map = new Map<number, ProductImage>();
+        for (const r of results) if (r.img) map.set(r.id, r.img);
+        this.thumbnailMap.set(map);
+      },
+      error: () => undefined,
+    });
+  }
+
+  protected thumbnail(productId: number): ProductImage | null {
+    return this.thumbnailMap().get(productId) ?? null;
   }
 
   protected openForm(p?: Product): void {
