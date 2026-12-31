@@ -308,11 +308,12 @@ export class AdminProductsComponent implements OnInit, OnDestroy {
     this.api.getBrands().subscribe((b) => this.brands.set(b));
     this.api.getCategories().subscribe((c) => this.categories.set(c));
 
-    // Infinite scroll: cuando el final de la página entra en el viewport,
-    // carga la siguiente página (throttle para evitar ráfagas).
+    // Infinite scroll: el scroll vive dentro del <main> del layout,
+    // así que observamos ese contenedor y el sentinel al final de la tabla.
     const sentinel = document.getElementById('products-sentinel');
-    if (sentinel) {
-      fromEvent(window, 'scroll')
+    const scroller = sentinel?.closest('main');
+    if (sentinel && scroller) {
+      fromEvent(scroller, 'scroll')
         .pipe(
           auditTime(150),
           filter(() => {

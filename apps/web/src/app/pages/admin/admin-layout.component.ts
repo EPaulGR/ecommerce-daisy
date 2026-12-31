@@ -47,9 +47,9 @@ import { AuthService } from '../../core/auth.service';
       </header>
 
       <div
-        class="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6"
+        class="mx-auto flex w-full max-w-7xl flex-1 gap-8 overflow-hidden px-4 py-8 sm:px-6"
       >
-        <aside class="w-56 shrink-0">
+        <aside class="w-56 shrink-0 self-start">
           <nav class="space-y-1">
             @for (item of menu; track item.path) {
               <a
@@ -62,7 +62,7 @@ import { AuthService } from '../../core/auth.service';
             }
           </nav>
         </aside>
-        <main class="min-w-0 flex-1">
+        <main class="min-w-0 flex-1 overflow-y-auto pr-2">
           <router-outlet />
         </main>
       </div>
