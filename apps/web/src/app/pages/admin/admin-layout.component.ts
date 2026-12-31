@@ -13,7 +13,7 @@ import { AuthService } from '../../core/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
-    <div class="flex min-h-screen flex-col bg-slate-50">
+    <div class="flex h-screen flex-col overflow-hidden bg-slate-50">
       <!-- Topbar del panel -->
       <header class="border-b border-slate-200 bg-white">
         <div
@@ -47,7 +47,7 @@ import { AuthService } from '../../core/auth.service';
       </header>
 
       <div
-        class="mx-auto flex w-full max-w-7xl flex-1 gap-8 overflow-hidden px-4 py-8 sm:px-6"
+        class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 gap-8 overflow-hidden px-4 py-8 sm:px-6"
       >
         <aside class="w-56 shrink-0 self-start">
           <nav class="space-y-1">
@@ -62,7 +62,7 @@ import { AuthService } from '../../core/auth.service';
             }
           </nav>
         </aside>
-        <main class="min-w-0 flex-1 overflow-y-auto pr-2">
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pr-2">
           <router-outlet />
         </main>
       </div>

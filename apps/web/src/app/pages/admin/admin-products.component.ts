@@ -26,20 +26,27 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
   selector: 'app-admin-products',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, DecimalPipe],
+  styles: [':host { display: block; height: 100%; }'],
   template: `
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-slate-900">Productos</h1>
-      <button
-        (click)="openForm()"
-        class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-      >
-        + Nuevo producto
-      </button>
-    </div>
+    <div class="flex h-full min-h-0 flex-col">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-slate-900">Productos</h1>
+        <button
+          (click)="openForm()"
+          class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          + Nuevo producto
+        </button>
+      </div>
 
-    <div class="mt-6 overflow-x-auto rounded-xl border border-slate-200">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+      <!-- Área con scroll interno -->
+      <div
+        class="mt-6 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200"
+      >
+        <table class="w-full text-left text-sm">
+        <thead
+          class="sticky top-0 z-10 bg-slate-50 text-xs uppercase text-slate-500"
+        >
           <tr>
             <th class="px-4 py-3"></th>
             <th class="px-4 py-3">SKU</th>
@@ -102,19 +109,20 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
               </td>
             </tr>
           }
-        </tbody>
-      </table>
-    </div>
+          </tbody>
+        </table>
 
-    <!-- Sentinel de infinite scroll -->
-    <div id="products-sentinel" class="h-1"></div>
-    @if (loadingMore()) {
-      <p class="py-4 text-center text-sm text-slate-500">Cargando más...</p>
-    } @else if (products().length >= total() && products().length > 0) {
-      <p class="py-4 text-center text-xs text-slate-400">
-        {{ total() }} productos en total
-      </p>
-    }
+        <!-- Sentinel de infinite scroll -->
+        <div id="products-sentinel" class="h-1"></div>
+        @if (loadingMore()) {
+          <p class="py-4 text-center text-sm text-slate-500">Cargando más...</p>
+        } @else if (products().length >= total() && products().length > 0) {
+          <p class="py-4 text-center text-xs text-slate-400">
+            {{ total() }} productos en total
+          </p>
+        }
+      </div>
+    </div>
 
     <!-- Modal de edición -->
     @if (editing()) {
@@ -308,10 +316,10 @@ export class AdminProductsComponent implements OnInit, OnDestroy {
     this.api.getBrands().subscribe((b) => this.brands.set(b));
     this.api.getCategories().subscribe((c) => this.categories.set(c));
 
-    // Infinite scroll: el scroll vive dentro del <main> del layout,
-    // así que observamos ese contenedor y el sentinel al final de la tabla.
+    // Infinite scroll: el scroll vive dentro del contenedor de la tabla,
+    // así que observamos ese contenedor y el sentinel al final.
     const sentinel = document.getElementById('products-sentinel');
-    const scroller = sentinel?.closest('main');
+    const scroller = sentinel?.parentElement;
     if (sentinel && scroller) {
       fromEvent(scroller, 'scroll')
         .pipe(
