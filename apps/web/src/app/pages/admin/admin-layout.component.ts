@@ -9,18 +9,7 @@ import { AuthService } from '../../core/auth.service';
   template: `
     <div class="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6">
       <aside class="w-56 shrink-0">
-        <nav class="space-y-1">
-          @for (item of menu; track item.path) {
-            <a
-              [routerLink]="item.path"
-              routerLinkActive="bg-brand-50 text-brand-700 font-medium"
-              class="block rounded-lg px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
-            >
-              {{ item.label }}
-            </a>
-          }
-        </nav>
-        <div class="mt-8 border-t border-slate-200 pt-4">
+        <div class="rounded-xl border border-slate-200 p-4">
           @if (auth.user(); as user) {
             <p class="text-sm font-medium text-slate-900">{{ user.fullName }}</p>
             <p class="text-xs text-slate-500">{{ user.email }}</p>
@@ -33,6 +22,17 @@ import { AuthService } from '../../core/auth.service';
             Cerrar sesión
           </button>
         </div>
+        <nav class="mt-6 space-y-1">
+          @for (item of menu; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="bg-brand-50 text-brand-700 font-medium"
+              class="block rounded-lg px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50"
+            >
+              {{ item.label }}
+            </a>
+          }
+        </nav>
       </aside>
       <main class="min-w-0 flex-1">
         <router-outlet />
