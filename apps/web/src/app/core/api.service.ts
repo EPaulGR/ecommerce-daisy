@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 export interface Brand {
   id: number;
@@ -91,6 +91,17 @@ export class ApiService {
 
   getProduct(id: number): Observable<Product> {
     return this.http.get<Product>(`${this.baseUrl}/products/${id}`);
+  }
+
+  /** Imágenes principales de varios productos en una sola petición. */
+  getPrimaryImages(
+    ids: number[],
+  ): Observable<{ productId: number; url: string; altText: string | null }[]> {
+    if (ids.length === 0) return of([]);
+    const params = new HttpParams().set('ids', ids.join(','));
+    return this.http.get<
+      { productId: number; url: string; altText: string | null }[]
+    >(`${this.baseUrl}/products/images`, { params });
   }
 
   getCategories(): Observable<Category[]> {

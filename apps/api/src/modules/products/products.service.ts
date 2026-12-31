@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Product } from '../../database/entities/product.entity.js';
+import { ProductImage } from '../../database/entities/product-image.entity.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
 import { QueryProductsDto } from './dto/query-products.dto.js';
 
@@ -17,7 +18,34 @@ export class ProductsService {
   constructor(
     @InjectRepository(Product)
     private readonly products: Repository<Product>,
+    @InjectRepository(ProductImage)
+    private readonly images: Repository<ProductImage>,
   ) {}
+
+  /** Imagen principal (o la primera) por producto, en una sola consulta. */
+  async getPrimaryImages(
+    productIds: number[],
+  ): Promise<{ productId: number; url: string; altText: string | null }[]> {
+    if (productIds.length === 0) return [];
+    const images = await this.images.find({
+      where: { productId: In(productIds) },
+      order: { isPrimary: 'DESC', sortOrder: 'ASC' },
+    });
+    const byProduct = new Map<
+      number,
+      { productId: number; url: string; altText: string | null }
+    >();
+    for (const img of images) {
+      if (!byProduct.has(img.productId)) {
+        byProduct.set(img.productId, {
+          productId: img.productId,
+          url: img.url,
+          altText: img.altText,
+        });
+      }
+    }
+    return [...byProduct.values()];
+  }
 
   async findAll(query: QueryProductsDto): Promise<PaginatedResult<Product>> {
     const page = query.page ?? 1;

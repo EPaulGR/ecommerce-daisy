@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   inject,
   signal,
 } from '@angular/core';
+import { fromEvent } from 'rxjs';
+import { auditTime, filter } from 'rxjs/operators';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, map } from 'rxjs';
 import {
   ApiService,
   Brand,
@@ -53,10 +55,10 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
           @for (p of products(); track p.id) {
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3">
-                @if (thumbnail(p.id); as img) {
+                @if (thumbnail(p.id); as url) {
                   <img
-                    [src]="api.baseUrlFor(img.url)"
-                    [alt]="img.altText ?? p.name"
+                    [src]="api.baseUrlFor(url)"
+                    [alt]="p.name"
                     class="h-10 w-10 rounded-md border border-slate-200 object-cover"
                     loading="lazy"
                   />
@@ -103,6 +105,16 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
         </tbody>
       </table>
     </div>
+
+    <!-- Sentinel de infinite scroll -->
+    <div id="products-sentinel" class="h-1"></div>
+    @if (loadingMore()) {
+      <p class="py-4 text-center text-sm text-slate-500">Cargando más...</p>
+    } @else if (products().length >= total() && products().length > 0) {
+      <p class="py-4 text-center text-xs text-slate-400">
+        {{ total() }} productos en total
+      </p>
+    }
 
     <!-- Modal de edición -->
     @if (editing()) {
@@ -275,7 +287,7 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
     }
   `,
 })
-export class AdminProductsComponent implements OnInit {
+export class AdminProductsComponent implements OnInit, OnDestroy {
   protected readonly api = inject(ApiService);
 
   protected readonly products = signal<Product[]>([]);
@@ -283,7 +295,11 @@ export class AdminProductsComponent implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly images = signal<ProductImage[]>([]);
   protected readonly editing = signal<Product | null>(null);
-  protected readonly thumbnailMap = signal<Map<number, ProductImage>>(new Map());
+  protected readonly thumbnails = signal<Map<number, string>>(new Map());
+  protected readonly page = signal(1);
+  protected readonly total = signal(0);
+  protected readonly loadingMore = signal(false);
+  private readonly pageSize = 20;
 
   protected form: ProductForm = {};
 
@@ -291,39 +307,72 @@ export class AdminProductsComponent implements OnInit {
     this.load();
     this.api.getBrands().subscribe((b) => this.brands.set(b));
     this.api.getCategories().subscribe((c) => this.categories.set(c));
+
+    // Infinite scroll: cuando el final de la página entra en el viewport,
+    // carga la siguiente página (throttle para evitar ráfagas).
+    const sentinel = document.getElementById('products-sentinel');
+    if (sentinel) {
+      fromEvent(window, 'scroll')
+        .pipe(
+          auditTime(150),
+          filter(() => {
+            const rect = sentinel.getBoundingClientRect();
+            return (
+              rect.top <= window.innerHeight + 200 &&
+              !this.loadingMore() &&
+              this.products().length < this.total()
+            );
+          }),
+        )
+        .subscribe(() => this.loadMore());
+    }
+  }
+
+  ngOnDestroy(): void {
+    // El observable de scroll se cancela al destruir el componente
   }
 
   private load(): void {
-    this.api.getProducts({ limit: 100 }).subscribe((res) => {
+    this.page.set(1);
+    this.api.getProducts({ limit: this.pageSize, page: 1 }).subscribe((res) => {
       this.products.set(res.data);
+      this.total.set(res.total);
+      this.page.set(1);
       this.loadThumbnails(res.data);
     });
   }
 
+  private loadMore(): void {
+    const next = this.page() + 1;
+    this.loadingMore.set(true);
+    this.api
+      .getProducts({ limit: this.pageSize, page: next })
+      .subscribe({
+        next: (res) => {
+          this.products.update((list) => [...list, ...res.data]);
+          this.total.set(res.total);
+          this.page.set(next);
+          this.loadingMore.set(false);
+          this.loadThumbnails(res.data);
+        },
+        error: () => this.loadingMore.set(false),
+      });
+  }
+
   private loadThumbnails(products: Product[]): void {
-    if (products.length === 0) return;
-    this.thumbnailMap.set(new Map());
-    forkJoin(
-      products.map((p) =>
-        this.api.getProductImages(p.id).pipe(
-          map((imgs: ProductImage[]) => ({
-            id: p.id,
-            img: imgs.find((i) => i.isPrimary) ?? imgs[0] ?? null,
-          })),
-        ),
-      ),
-    ).subscribe({
-      next: (results) => {
-        const map = new Map<number, ProductImage>();
-        for (const r of results) if (r.img) map.set(r.id, r.img);
-        this.thumbnailMap.set(map);
-      },
-      error: () => undefined,
+    const ids = products.map((p) => p.id);
+    if (ids.length === 0) return;
+    this.api.getPrimaryImages(ids).subscribe((imgs) => {
+      this.thumbnails.update((map) => {
+        const next = new Map(map);
+        for (const img of imgs) next.set(img.productId, img.url);
+        return next;
+      });
     });
   }
 
-  protected thumbnail(productId: number): ProductImage | null {
-    return this.thumbnailMap().get(productId) ?? null;
+  protected thumbnail(productId: number): string | null {
+    return this.thumbnails().get(productId) ?? null;
   }
 
   protected openForm(p?: Product): void {

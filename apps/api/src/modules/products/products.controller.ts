@@ -28,7 +28,16 @@ export class ProductsController {
     return this.products.findAll(query);
   }
 
-  @Public()
+  /** Imágenes principales de varios productos en una sola consulta. */
+  @Get('images')
+  images(@Query('ids') ids?: string) {
+    const list = (ids ?? '')
+      .split(',')
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    return this.products.getPrimaryImages(list);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Product> {
     return this.products.findOne(id);
