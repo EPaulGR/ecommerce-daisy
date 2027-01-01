@@ -10,7 +10,7 @@ export class SeoService {
   ) {}
 
   setPage(title: string, description?: string): void {
-    this.title.setTitle(`${title} — Refacciones del Valle`);
+    this.title.setTitle(`${title} — Sales Parts Castillo`);
     if (description) {
       this.meta.updateTag({ name: 'description', content: description });
     }

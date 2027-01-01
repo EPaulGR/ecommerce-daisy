@@ -87,7 +87,7 @@ import { SeoService } from '../../core/seo.service';
             }
 
             <a
-              href="https://wa.me/529510000000?text={{ 'Hola, me interesa: ' + p.name }}"
+              href="https://wa.me/529510000000?text={{ 'Hola, me interesa de Sales Parts Castillo: ' + p.name }}"
               target="_blank"
               rel="noopener"
               class="mt-8 inline-block rounded-lg bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-700"

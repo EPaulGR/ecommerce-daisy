@@ -9,7 +9,10 @@ import { AuthService } from '../../core/auth.service';
   template: `
     <div class="flex min-h-[70vh] items-center justify-center px-4">
       <div class="w-full max-w-md rounded-xl border border-slate-200 p-8">
-        <h1 class="text-2xl font-bold text-slate-900">Iniciar sesión</h1>
+        <h1 class="text-2xl font-bold text-slate-900">
+          Sales Parts Castillo
+        </h1>
+        <p class="mt-1 text-sm font-medium text-brand-600">Iniciar sesión</p>
         <p class="mt-2 text-sm text-slate-500">
           Acceso al panel administrativo del catálogo.
         </p>

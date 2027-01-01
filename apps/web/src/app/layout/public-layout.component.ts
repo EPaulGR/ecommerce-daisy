@@ -14,11 +14,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         >
           <a routerLink="/" class="flex items-center gap-2">
             <span
-              class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 font-bold text-white"
-              >R</span
+              class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white"
+              >SP</span
             >
             <span class="text-lg font-semibold text-slate-900">
-              Refacciones <span class="text-brand-600">Del Valle</span>
+              Sales Parts <span class="text-brand-600">Castillo</span>
             </span>
           </a>
           <nav class="flex items-center gap-6 text-sm font-medium">
@@ -52,7 +52,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <div
           class="mx-auto max-w-7xl px-4 py-8 text-sm text-slate-600 sm:px-6"
         >
-          <p class="font-medium text-slate-900">Refacciones del Valle</p>
+          <p class="font-medium text-slate-900">Sales Parts Castillo</p>
+          <p class="mt-1">Refacciones para tractocamiones y tractores</p>
           <p class="mt-1">Oaxaca de Juárez, Oaxaca, México</p>
           <p class="mt-4 text-xs text-slate-400">
             Desarrollo: EPaulGR — epaulgr.com

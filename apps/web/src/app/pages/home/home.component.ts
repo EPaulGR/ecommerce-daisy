@@ -17,7 +17,7 @@ import { SeoService } from '../../core/seo.service';
         <h1
           class="max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl"
         >
-          Refacciones para tractocamiones y tractores en Oaxaca
+          Sales Parts Castillo: refacciones para tractocamiones y tractores en Oaxaca
         </h1>
         <p class="mt-6 max-w-2xl text-lg text-slate-600">
           Encuentra la pieza que necesitas: busca por nombre, código o número de
@@ -59,7 +59,7 @@ export class HomeComponent implements OnInit {
   ngOnInit(): void {
     this.seo.setPage(
       'Inicio',
-      'Refacciones para tractocamiones y tractores en Oaxaca. Busca por nombre, código o número de parte.',
+      'Sales Parts Castillo: refacciones para tractocamiones y tractores en Oaxaca. Busca por nombre, código o número de parte.',
     );
   }
 
