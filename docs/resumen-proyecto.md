@@ -5,7 +5,7 @@
 | Desarrollador | Erick Paul García Ramírez |
 | Marca | EPaulGR |
 | Sitio web | epaulgr.com |
-| Cliente | Empresa de refacciones de tractocamiones y tractores en Oaxaca |
+| Cliente | **Sales Parts Castillo** — refacciones de tractocamiones y tractores en Oaxaca |
 | Moneda | Pesos mexicanos (MXN) |
 | Estado | Preliminar — pendiente de revisión del inventario real |
 

@@ -1,9 +1,9 @@
 # Información pendiente de solicitar al cliente
 
-Progreso: **0 de 15 puntos confirmados**
+Progreso: **1 de 15 puntos confirmados**
 
 - [ ] Logotipo y manual de identidad corporativa
-- [ ] Nombre comercial y razón social
+- [x] Nombre comercial y razón social — **Sales Parts Castillo** (nombre comercial confirmado; razón social formal pendiente)
 - [ ] Información general de la empresa
 - [ ] Direcciones y datos de contacto
 - [ ] Base de datos del inventario
