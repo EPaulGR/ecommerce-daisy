@@ -175,8 +175,8 @@ interface MenuItem {
       <main
         class="min-h-0 min-w-0 flex-1 overflow-y-auto py-8 transition-[padding] duration-300 ease-in-out"
         [class.px-8]="!collapsed()"
-        [class.pl-24]="collapsed()"
-        [class.pr-8]="collapsed()"
+        [class.pl-20]="collapsed()"
+        [class.pr-4]="collapsed()"
       >
         <router-outlet />
       </main>

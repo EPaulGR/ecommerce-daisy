@@ -41,7 +41,7 @@ interface ProductForm extends Omit<Partial<Product>, 'price'> {
 
       <!-- Área con scroll interno -->
       <div
-        class="mt-6 min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200"
+        class="mt-6 min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200"
       >
         <table class="w-full text-left text-sm">
         <thead
